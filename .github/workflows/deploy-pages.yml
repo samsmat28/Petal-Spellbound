@@ -46,8 +46,6 @@ jobs:
           unzip -q "$RUNNER_TEMP/godot/export_templates.tpz" -d "$RUNNER_TEMP/godot/templates"
           cp -R "$RUNNER_TEMP/godot/templates/templates/." \
             "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
-          cp "$RUNNER_TEMP/godot/templates/version.txt" \
-            "$HOME/.local/share/godot/export_templates/4.4.1.stable/version.txt"
 
       - name: Export HTML5 build
         env:
