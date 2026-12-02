@@ -25,17 +25,36 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Godot 4.4.1 with export templates
-        uses: chickensoft-games/setup-godot@v2
-        with:
-          version: 4.4.1
-          use-dotnet: false
-          include-templates: true
+      - name: Set up Godot 4.4.1 Linux and export templates
+        env:
+          HOME: ${{ runner.temp }}/godot-home
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot" "$RUNNER_TEMP/godot/bin"
+          curl --fail --location --silent --show-error --retry 3 \
+            "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip" \
+            --output "$RUNNER_TEMP/godot/linux.zip"
+          unzip -q "$RUNNER_TEMP/godot/linux.zip" -d "$RUNNER_TEMP/godot"
+          install -m 0755 \
+            "$RUNNER_TEMP/godot/Godot_v4.4.1-stable_linux.x86_64" \
+            "$RUNNER_TEMP/godot/bin/godot"
+          echo "$RUNNER_TEMP/godot/bin" >> "$GITHUB_PATH"
+
+          curl --fail --location --silent --show-error --retry 3 \
+            "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz" \
+            --output "$RUNNER_TEMP/godot/export_templates.tpz"
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          unzip -q "$RUNNER_TEMP/godot/export_templates.tpz" -d "$RUNNER_TEMP/godot/templates"
+          cp -R "$RUNNER_TEMP/godot/templates/templates/." \
+            "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+          cp "$RUNNER_TEMP/godot/templates/version.txt" \
+            "$HOME/.local/share/godot/export_templates/4.4.1.stable/version.txt"
 
       - name: Export HTML5 build
+        env:
+          HOME: ${{ runner.temp }}/godot-home
         run: |
           mkdir -p build/web
-          godot --headless --path . --export-release "Web" build/web/index.html
+          godot --headless --export-release "Web" build/web/index.html
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

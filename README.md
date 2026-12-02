@@ -14,3 +14,11 @@
 - После победы над волной начинается следующая. После поражения нажмите **R**, чтобы начать заново.
 
 Графика рисуется непосредственно средствами GDScript. Основная сцена находится в `scenes/main.tscn`; игрок, враг и игровая логика разделены на отдельные сцены и скрипты.
+
+## Web-сборка и GitHub Pages
+
+Workflow `.github/workflows/deploy-pages.yml` собирает HTML5-версию Godot 4.4.1 в `build/web` и публикует её в GitHub Pages при push в `main` или вручную через **Actions → Export and deploy to GitHub Pages → Run workflow**. В настройках репозитория в разделе **Settings → Pages** выберите источник **GitHub Actions**. Экспорт настроен в `export_presets.cfg`; локальную сборку можно выполнить командой:
+
+```sh
+godot --headless --export-release "Web" build/web/index.html
+```
